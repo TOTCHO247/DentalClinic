@@ -43,8 +43,16 @@ test('мобильное меню, клавиатура, навигация и �
  await context.close();
 });
 test('SSR, ссылки, noindex и отсутствие вымышленных материалов',async({page,request})=>{
- const response=await request.get('/');
+ const host={'Host':'demo.example.test','X-Forwarded-Host':'demo.example.test'};
+ const response=await request.get('/',{headers:host});
+ expect(response.status()).toBe(200);
+ expect(response.headers()['www-authenticate']).toBeUndefined();
  expect(response.headers()['x-robots-tag']).toContain('noindex');
+ const admin=await request.get('/admin',{headers:host,maxRedirects:0});
+ expect(admin.status()).toBe(307);
+ expect(admin.headers()['location']).toBe('/admin/login');
+ const exportResponse=await request.get('/admin/leads/export',{headers:host});
+ expect(exportResponse.status()).toBe(401);
  expect(await response.text()).toContain('Имплантация');
  expect(await (await request.get('/robots.txt')).text()).toContain('Disallow: /');
  expect(await (await request.get('/doctors/nonexistent')).status()).toBe(404);
