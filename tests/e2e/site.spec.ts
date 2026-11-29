@@ -1,0 +1,72 @@
+import {test,expect} from '@playwright/test';
+import {mkdir} from 'node:fs/promises';
+
+const sizes=[[1440,900],[1024,768],[390,844],[360,800]];
+for(const [width,height] of sizes)test('полная страница, услуга и контакты '+width+'×'+height,async({page})=>{
+ await page.setViewportSize({width,height});
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await mkdir('reports/screenshots',{recursive:true});
+ for(const [path,name,title] of [['/','home','Эстетика.Имплантация.Забота.'],['/services/implantation','service','Имплантация'],['/contacts','contacts','Контакты'],['/admin/login','admin-login','Вход в панель']]){
+  const response=await page.goto(path);
+  expect(response?.status()).toBe(200);
+  await expect(page.getByRole('heading',{level:1})).toHaveText(title);
+  await expect(page.locator('body')).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  await page.evaluate(async()=>{
+   await document.fonts.ready;
+   for(const img of document.images)img.loading='eager';
+   await Promise.all(Array.from(document.images,img=>img.decode()));
+  });
+  await page.screenshot({path:'reports/screenshots/'+width+'-'+name+'.png',fullPage:true,animations:'disabled'});
+ }
+});
+test('мобильное меню, клавиатура, навигация и режим без анимации',async({browser})=>{
+ const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+ const page=await context.newPage();
+ await page.goto('/');
+ await expect(page.getByRole('button',{name:'Смотреть в 3D'})).toHaveCount(0);
+ const menu=page.getByRole('button',{name:'Открыть меню'});
+ await menu.focus();await page.keyboard.press('Enter');
+ await expect(page.getByRole('dialog')).toBeVisible();
+ await page.screenshot({path:'reports/screenshots/390-menu.png',animations:'disabled'});
+ await page.keyboard.press('Escape');
+ await expect(menu).toBeFocused();
+ await menu.tap();
+ await page.getByRole('dialog').getByRole('link',{name:'Контакты'}).tap();
+ await expect(page).toHaveURL(/\/contacts$/);
+ await expect(page.locator('main a[href^="tel:"]')).toHaveCount(2);
+ await page.goto('/technology');
+ const tab=page.getByRole('tab',{name:'КТ-диагностика'});
+ await tab.focus();await page.keyboard.press('ArrowRight');
+ await expect(page.getByRole('tab',{name:'Микроскоп'})).toBeFocused();
+ await expect(page.getByRole('tabpanel')).toContainText('Работа под увеличением');
+ await context.close();
+});
+test('SSR, ссылки, noindex и отсутствие вымышленных материалов',async({page,request})=>{
+ const response=await request.get('/');
+ expect(response.headers()['x-robots-tag']).toContain('noindex');
+ expect(await response.text()).toContain('Имплантация');
+ expect(await (await request.get('/robots.txt')).text()).toContain('Disallow: /');
+ expect(await (await request.get('/doctors/nonexistent')).status()).toBe(404);
+ await page.goto('/services');
+ for(const link of await page.locator('main a[href^="/services/"]').all()){
+  const href=await link.getAttribute('href');
+  expect((await request.get(href!)).ok()).toBeTruthy();
+ }
+});
+test('3D загружается по запросу и переключает положение деталей',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});
+ await page.goto('/');
+ const toggle=page.getByRole('button',{name:'Смотреть в 3D'});
+ await expect(toggle).toBeVisible();
+ await toggle.click();
+ await expect(page.locator('canvas')).toBeVisible();
+ const separate=page.getByRole('button',{name:'Собрать модель'});
+ await expect(separate).toBeVisible();
+ await page.waitForTimeout(400);
+ await page.screenshot({path:'reports/screenshots/1440-model.png',animations:'disabled'});
+ await separate.click();
+ await expect(page.getByRole('button',{name:'Разнести детали'})).toBeVisible();
+ await page.getByRole('button',{name:'Показать постер'}).click();
+ await expect(page.locator('canvas')).toHaveCount(0);
+});

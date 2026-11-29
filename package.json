@@ -1,0 +1,51 @@
+{
+  "name": "three-dentists",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build --webpack",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.mjs",
+    "test:e2e": "playwright test",
+    "db:generate": "prisma generate",
+    "db:deploy": "prisma migrate deploy",
+    "db:seed": "node scripts/seed.mjs",
+    "postinstall": "prisma generate",
+    "db:retention": "node scripts/retention.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "^5.3.0",
+    "@fontsource/pt-serif": "^5.2",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "@react-three/drei": "^10.7",
+    "@react-three/fiber": "^9.8",
+    "gsap": "^3.13",
+    "lucide-react": "^0.511",
+    "next": "16.4.6",
+    "pg": "8.16",
+    "react": "^19.2",
+    "react-dom": "^19.2",
+    "sharp": "0.35.5",
+    "three": "^0.181"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/three": "^0.181",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6",
+    "lighthouse": "^13",
+    "prisma": "7.10.1",
+    "typescript": "^5.9"
+  },
+  "overrides": {
+    "effect": "3.22.1",
+    "sharp": "$sharp"
+  }
+}

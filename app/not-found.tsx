@@ -1,0 +1,2 @@
+import Link from 'next/link';
+export default function NotFound(){return <main className="wrap section prose"><h1>Страница не найдена</h1><p>Вернитесь на главную или выберите услугу.</p><Link className="button" href="/">На главную</Link></main>;}

@@ -1,0 +1,199 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  owner
+  editor
+  receptionist
+}
+
+enum Publication {
+  draft
+  published
+}
+
+enum LeadStatus {
+  new
+  contacted
+  visit
+  declined
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  role         Role
+  createdAt    DateTime @default(now())
+  sessions     Session[]
+  audit        AuditLog[]
+}
+
+model Session {
+  token     String   @id
+  userId    String
+  expiresAt DateTime
+  user      User     @relation(fields:[userId],references:[id],onDelete:Cascade)
+  @@index([expiresAt])
+}
+
+model RateLimit {
+  key       String   @id
+  count     Int
+  expiresAt DateTime
+  @@index([expiresAt])
+}
+
+model Service {
+  id          String      @id @default(cuid())
+  slug        String      @unique
+  title       String
+  summary     String
+  body        String
+  status      Publication @default(draft)
+  updatedAt   DateTime    @updatedAt
+  doctorSlugs String[]    @default([])
+}
+
+model Doctor {
+  id           String      @id @default(cuid())
+  slug         String      @unique
+  title        String
+  summary      String
+  body         String
+  status       Publication @default(draft)
+  media        Media?      @relation(fields:[mediaId],references:[id],onDelete:SetNull)
+  mediaId      String?
+  updatedAt    DateTime    @updatedAt
+}
+
+model Price {
+  id        String      @id @default(cuid())
+  slug      String      @unique
+  title     String
+  summary   String
+  amount    Int
+  status    Publication @default(draft)
+  updatedAt DateTime    @updatedAt
+}
+
+model Media {
+  id        String      @id @default(cuid())
+  slug      String      @unique
+  title     String
+  summary   String
+  url       String
+  rights    String
+  status    Publication @default(draft)
+  updatedAt DateTime    @updatedAt
+  asset     MediaAsset?
+  doctors   Doctor[]
+  beforeFor Case[]      @relation("Before")
+  afterFor  Case[]      @relation("After")
+}
+
+model MediaAsset {
+  mediaId String @id
+  bytes   Bytes
+  media   Media @relation(fields:[mediaId],references:[id],onDelete:Cascade)
+}
+
+model Article {
+  id        String      @id @default(cuid())
+  slug      String      @unique
+  title     String
+  summary   String
+  body      String
+  status    Publication @default(draft)
+  updatedAt DateTime    @updatedAt
+}
+
+model Document {
+  id        String      @id @default(cuid())
+  slug      String      @unique
+  title     String
+  summary   String
+  body      String
+  url       String?
+  status    Publication @default(draft)
+  updatedAt DateTime    @updatedAt
+}
+
+model Case {
+  id        String      @id @default(cuid())
+  slug      String      @unique
+  title     String
+  summary   String
+  body      String
+  consent   Boolean     @default(false)
+  before    Media?      @relation("Before",fields:[beforeId],references:[id],onDelete:SetNull)
+  beforeId  String?
+  after     Media?      @relation("After",fields:[afterId],references:[id],onDelete:SetNull)
+  afterId   String?
+  status    Publication @default(draft)
+  updatedAt DateTime    @updatedAt
+}
+
+model Faq {
+  id        String      @id @default(cuid())
+  slug      String      @unique
+  title     String
+  summary   String
+  body      String
+  status    Publication @default(draft)
+  updatedAt DateTime    @updatedAt
+}
+
+model Review {
+  id        String      @id @default(cuid())
+  slug      String      @unique
+  title     String
+  summary   String
+  body      String
+  consent   Boolean     @default(false)
+  status    Publication @default(draft)
+  updatedAt DateTime    @updatedAt
+}
+
+model Lead {
+  id           String     @id @default(cuid())
+  createdAt    DateTime   @default(now())
+  source       String
+  campaign     String?
+  landing      String
+  category     String?
+  status       LeadStatus @default(new)
+  firstVisit   Boolean    @default(false)
+  revenue      Int        @default(0)
+  demo         Boolean    @default(true)
+  dedupeKey    String     @unique
+  events       LeadEvent[]
+  @@index([createdAt])
+  @@index([status,source])
+}
+
+model LeadEvent {
+  id        String   @id @default(cuid())
+  leadId    String
+  actorId   String?
+  action    String
+  data      Json?
+  createdAt DateTime @default(now())
+  lead      Lead     @relation(fields:[leadId],references:[id],onDelete:Cascade)
+  @@index([leadId,createdAt])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?
+  action    String
+  target    String
+  createdAt DateTime @default(now())
+  actor     User?    @relation(fields:[actorId],references:[id],onDelete:SetNull)
+  @@index([createdAt])
+}
