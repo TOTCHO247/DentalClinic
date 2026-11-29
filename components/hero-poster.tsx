@@ -7,7 +7,7 @@ const mobilePoster='data:image/webp;base64,'+readFileSync(mobileFile).toString('
 
 export function HeroPoster(){
  return <picture>
-  <source media="(max-width: 670px)" srcSet={mobilePoster}/>
+  <source media="(max-width: 760px)" srcSet={mobilePoster}/>
   <Image src="/visual/implant.webp" alt="Керамическая коронка, абатмент и титановый имплантат" fill loading="eager" fetchPriority="high" sizes="56vw"/>
  </picture>;
 }

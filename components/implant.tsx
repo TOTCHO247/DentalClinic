@@ -36,10 +36,12 @@ export function Implant({children}:{children:React.ReactNode}) {
   setEnabled(true);
  }
  return <figure className="hero-visual" ref={target}>
-  <div className="hero-image" style={allowed&&enabled&&ready?{visibility:'hidden'}:undefined}>
-   {children}
+  <div className="hero-art">
+   <div className="hero-image" style={allowed&&enabled&&ready?{visibility:'hidden'}:undefined}>
+    {children}
+   </div>
+   {allowed&&enabled&&<div className="three-stage" aria-hidden><Scene active={visible} separate={separate} onReady={setReady} onFail={()=>{setReady(false);setEnabled(false);setAllowed(false);}}/></div>}
   </div>
-  {allowed&&enabled&&<div className="three-stage" aria-hidden><Scene active={visible} separate={separate} onReady={setReady} onFail={()=>{setReady(false);setEnabled(false);setAllowed(false);}}/></div>}
   <figcaption className="hero-caption">
    {allowed&&enabled&&ready&&<button type="button" className="three-toggle" onClick={()=>setSeparate(v=>!v)} aria-pressed={separate}>{separate?'Собрать модель':'Разнести детали'}</button>}
    {allowed&&<button type="button" className="three-toggle" aria-pressed={enabled} onClick={toggle}>{enabled?<ImageIcon size={15}/>:<Box size={15}/>} {enabled?'Показать постер':'Смотреть в 3D'}</button>}

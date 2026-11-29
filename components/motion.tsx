@@ -3,17 +3,17 @@ import { useEffect } from 'react';
 
 export default function SiteMotion() {
  useEffect(() => {
-  const preference=matchMedia('(prefers-reduced-motion: reduce)');
+  const preference=matchMedia('(min-width: 900px) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
   let dispose: (()=>void)|undefined;
   let canceled=false;
   async function load() {
-   if(preference.matches)return;
+   if(!preference.matches)return;
    try{
     const [{gsap},{ScrollTrigger}]=await Promise.all([import('gsap'),import('gsap/ScrollTrigger')]);
-    if(canceled||preference.matches)return;
+    if(canceled||!preference.matches)return;
     gsap.registerPlugin(ScrollTrigger);
     const scope=gsap.matchMedia();
-    scope.add('(prefers-reduced-motion: no-preference)',()=>{
+    scope.add(preference.media,()=>{
      for(const element of document.querySelectorAll('[data-reveal]')){
       if(element.getBoundingClientRect().top<innerHeight)continue;
       ScrollTrigger.create({trigger:element,start:'top 94%',once:true,onEnter(){

@@ -70,3 +70,46 @@ test('3D загружается по запросу и переключает п
  await page.getByRole('button',{name:'Показать постер'}).click();
  await expect(page.locator('canvas')).toHaveCount(0);
 });
+test('узкие экраны сохраняют заголовок, сетку и доступные кнопки',async({browser})=>{
+ for(const [width,height] of [[320,568],[360,640],[390,844],[430,932],[667,375],[760,1024]]){
+  const context=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true});
+  try{
+   const page=await context.newPage();
+   await page.goto('/');
+   await page.evaluate(()=>document.fonts.ready);
+   const layout=await page.evaluate(()=>{
+    const rect=(selector:string)=>document.querySelector(selector)!.getBoundingClientRect();
+    const title=document.querySelector('h1 .hero-line:nth-child(2) > span')!;
+    const text=document.createRange();
+    text.selectNodeContents(title);
+    const headline=text.getBoundingClientRect();
+    const actions=[...document.querySelectorAll('.hero-buttons a')].map(link=>link.getBoundingClientRect());
+    return{
+     width:document.documentElement.scrollWidth,
+     titleRight:headline.right,
+     imageHeight:rect('.direction-grid .implantation figure').height,
+     posterBottom:rect('.hero-art').bottom,
+     captionTop:rect('.hero-caption').top,
+     actionHeight:Math.min(...actions.map(r=>r.height)),
+     actionsAligned:Math.abs(actions[0].top-actions[1].top)<1
+    };
+   });
+   expect(layout.width).toBeLessThanOrEqual(width);
+   expect(layout.titleRight).toBeLessThanOrEqual(width);
+   expect(layout.imageHeight).toBeGreaterThan(150);
+   expect(layout.captionTop).toBeGreaterThanOrEqual(layout.posterBottom-1);
+   expect(layout.actionHeight).toBeGreaterThanOrEqual(44);
+   expect(layout.actionsAligned).toBe(true);
+   for(const path of ['/services','/services/implantation','/technology','/contacts']){
+    await page.goto(path);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+   }
+   await page.goto('/');
+   if(width===320){
+    await page.addStyleTag({content:'html { font-size: 200%; }'});
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await expect(page.getByRole('link',{name:'Связаться с клиникой'}).last()).toBeVisible();
+   }
+  }finally{await context.close();}
+ }
+});
