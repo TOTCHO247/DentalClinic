@@ -129,3 +129,32 @@ test('черновые фото остаются закрытыми и дост�
  await expect(page.getByRole('status')).toContainText('удалена');
  expect((await context.request.get(privatePath)).status()).toBe(404);
 });
+
+test('согласованная фотография клиники появляется на главной после публикации',async({page,context})=>{
+ test.skip(!password||!owner,'Нужны PostgreSQL и тестовые аккаунты');
+ await login(page,owner!);
+ await page.goto('/admin/content/media');
+ await page.getByLabel('Адрес записи').fill('clinic-hero');
+ await page.getByLabel('Заголовок').fill('Тестовое фото главной');
+ await page.getByLabel('Краткое описание').fill('Синтетические тестовые данные');
+ await page.getByLabel('Основание для использования медиа').fill('Тестовое изображение');
+ await page.getByLabel('Загрузить фото').setInputFiles('public/visual/clinic-emblem.webp');
+ await page.getByRole('button',{name:'Сохранить'}).click();
+ await expect(page.getByRole('status')).toContainText('сохранена');
+ const edit=await page.getByRole('row').filter({hasText:'Тестовое фото главной'}).getByRole('link',{name:'Изменить'}).getAttribute('href');
+ await page.goto('/');
+ await expect(page.getByRole('img',{name:'Тестовое фото главной'})).toHaveCount(0);
+ await page.goto(edit!);
+ await page.getByLabel('Статус').selectOption('published');
+ await page.getByRole('button',{name:'Сохранить'}).click();
+ await expect(page.getByRole('status')).toContainText('сохранена');
+ await page.goto('/');
+ const image=page.getByRole('img',{name:'Тестовое фото главной'});
+ const src=(await image.getAttribute('src'))!;
+ expect((await context.request.get(src)).status()).toBe(200);
+ await page.goto(edit!);
+ await page.getByRole('checkbox',{name:'Подтверждаю удаление записи'}).check();
+ await page.getByRole('button',{name:'Удалить'}).click();
+ await expect(page.getByRole('status')).toContainText('удалена');
+ expect((await context.request.get(src)).status()).toBe(404);
+});

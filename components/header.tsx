@@ -1,4 +1,5 @@
 'use client';
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -7,7 +8,7 @@ import { clinic } from '@/lib/content';
 
 const nav = [['/services','Услуги'],['/doctors','Врачи'],['/technology','Технологии'],['/prices','Цены'],['/contacts','Контакты']];
 export function Brand({onNavigate}:{onNavigate?:()=>void}={}) {
- return <Link href="/" className="brand" onClick={onNavigate} aria-label="Три Дантиста Плюс — главная"><span className="brand-mark" aria-hidden><i/><i/><i/></span><span>Три Дантиста<span className="brand-plus">+</span><small>СТОМАТОЛОГИЯ</small></span></Link>;
+ return <Link href="/" className="brand" onClick={onNavigate} aria-label="Три Дантиста Плюс — главная"><Image className="brand-mark" src="/visual/clinic-mark.webp" width={44} height={44} alt="" unoptimized/><span>{clinic.name}<small>СТОМАТОЛОГИЯ</small></span></Link>;
 }
 export function Header() {
  const dialog = useRef<HTMLDialogElement>(null);

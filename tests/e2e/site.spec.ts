@@ -6,7 +6,7 @@ for(const [width,height] of sizes)test('полная страница, услу�
  await page.setViewportSize({width,height});
  await page.emulateMedia({reducedMotion:'reduce'});
  await mkdir('reports/screenshots',{recursive:true});
- for(const [path,name,title] of [['/','home','Эстетика.Имплантация.Забота.'],['/services/implantation','service','Имплантация'],['/contacts','contacts','Контакты'],['/admin/login','admin-login','Вход в панель']]){
+ for(const [path,name,title] of [['/','home','Забота о вашей улыбке'],['/services/implantation','service','Имплантация'],['/contacts','contacts','Контакты'],['/admin/login','admin-login','Вход в панель']]){
   const response=await page.goto(path);
   expect(response?.status()).toBe(200);
   await expect(page.getByRole('heading',{level:1})).toHaveText(title);
@@ -53,7 +53,7 @@ test('SSR, ссылки, noindex и отсутствие вымышленных 
  expect(admin.headers()['location']).toBe('/admin/login');
  const exportResponse=await request.get('/admin/leads/export',{headers:host});
  expect(exportResponse.status()).toBe(401);
- expect(await response.text()).toContain('Имплантация');
+ expect(await response.text()).toContain('Преимущества клиники');
  expect(await (await request.get('/robots.txt')).text()).toContain('Disallow: /');
  expect(await (await request.get('/doctors/nonexistent')).status()).toBe(404);
  await page.goto('/services');
@@ -65,7 +65,9 @@ test('SSR, ссылки, noindex и отсутствие вымышленных 
 test('3D загружается по запросу и переключает положение деталей',async({page})=>{
  await page.setViewportSize({width:1440,height:900});
  await page.goto('/');
+ await expect(page.locator('canvas')).toHaveCount(0);
  const toggle=page.getByRole('button',{name:'Смотреть в 3D'});
+ await toggle.scrollIntoViewIfNeeded();
  await expect(toggle).toBeVisible();
  await toggle.click();
  await expect(page.locator('canvas')).toBeVisible();
@@ -87,7 +89,7 @@ test('узкие экраны сохраняют заголовок, сетку 
    await page.evaluate(()=>document.fonts.ready);
    const layout=await page.evaluate(()=>{
     const rect=(selector:string)=>document.querySelector(selector)!.getBoundingClientRect();
-    const title=document.querySelector('h1 .hero-line:nth-child(2) > span')!;
+    const title=document.querySelector('h1')!;
     const text=document.createRange();
     text.selectNodeContents(title);
     const headline=text.getBoundingClientRect();

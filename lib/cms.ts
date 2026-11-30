@@ -53,3 +53,15 @@ export function mediaUrl(media:Entry[],id?:string|null,preview=false){
  if(item.url==='uploaded')return (preview?'/admin/media/':'/media/')+item.id;
  return item.url&&item.url.startsWith('/visual/')&&localMedia(item.url)?item.url:undefined;
 }
+
+export const clinicPhotoSlugs=['clinic-hero','clinic-ct','clinic-microscope','clinic-scanner'] as const;
+type ClinicPhotoSlug=(typeof clinicPhotoSlugs)[number];
+export type ClinicPhoto={src:string;alt:string};
+
+export async function publishedClinicPhotos():Promise<Partial<Record<ClinicPhotoSlug,ClinicPhoto>>> {
+ if(!dbEnabled())return {};
+ try {
+  const rows=await records('media').findMany({where:{slug:{in:[...clinicPhotoSlugs]},status:'published',rights:{not:''},url:'uploaded'}});
+  return Object.fromEntries(rows.map(row=>[row.slug,{src:'/media/'+row.id,alt:row.title}]));
+ } catch {return {};}
+}

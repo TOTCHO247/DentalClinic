@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { ArrowUpRight, Clock3, MapPin, Phone } from 'lucide-react';
 import type { Metadata } from 'next';
 import { clinic } from '@/lib/content';
-import { mediaUrl, localMedia, paragraphs, published } from '@/lib/cms';
+import { mediaUrl, localMedia, paragraphs, published, publishedClinicPhotos } from '@/lib/cms';
 import { InnerHead, PageSchema, Empty } from '@/components/inner';
 import { Equipment } from '@/components/equipment';
 import { Comparison } from '@/components/comparison';
@@ -36,14 +36,15 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
 export default async function GeneralPage({params}:Props){
  const {page}=await params;if(!isPage(page))notFound();
  const [title,description]=pages[page];
- return <><PageSchema title={title} path={'/'+page}/><InnerHead title={title} description={description}/>{page==='technology'?<section className="dark section"><div className="wrap"><Equipment link={false}/><p className="more-tech">В клинике также применяются пьезохирургия и оборудование для отбеливания. Возможность применения определяет врач.</p></div></section>:<section className="wrap section"><PageBody page={page}/></section>}</>;
+ const photos=page==='technology'?await publishedClinicPhotos():{};
+ return <><PageSchema title={title} path={'/'+page}/><InnerHead title={title} description={description}/>{page==='technology'?<section className="dark section"><div className="wrap"><Equipment link={false} photos={[photos['clinic-ct'],photos['clinic-microscope'],photos['clinic-scanner']]}/><p className="more-tech">В клинике также применяются пьезохирургия и оборудование для отбеливания. Возможность применения определяет врач.</p></div></section>:<section className="wrap section"><PageBody page={page}/></section>}</>;
 }
 
 function Requisites(){return <div className="prose"><p>{clinic.legal}<br/>ИНН 0553003050 · КПП 055301001 · ОГРН 1200500003054</p><p>Юридический адрес<br/>{clinic.legalAddress}</p><p>Адрес клиники<br/>{clinic.address}</p></div>;}
 async function PageBody({page}:{page:Exclude<Page,'technology'>|Page}){
  switch(page){
   case 'contacts':return <div className="content-grid"><div className="stack">
-   <div className="panel stack"><h2><span>На Шоссейной, 23</span></h2><p><MapPin size={17}/> {clinic.address}</p><p><Clock3 size={17}/> {clinic.hours}</p>{clinic.phones.map(p=><p key={p.value}><Phone size={17}/> <a href={'tel:'+p.value}>{p.label}</a>{process.env.ENABLE_WHATSAPP==='true'&&<> · <a href={'https://wa.me/'+p.value.slice(1)} rel="noreferrer">WhatsApp</a></>}</p>)}<a className="text-link" href={clinic.map} rel="noreferrer">Открыть в Яндекс Картах <ArrowUpRight size={17}/></a></div>
+   <div className="panel stack"><h2><span>На Шоссейной, 23</span></h2><p><MapPin size={17}/> {clinic.address}</p><p><Clock3 size={17}/> {clinic.hours}</p>{clinic.phones.map(p=><p key={p.value}><Phone size={17}/> <a href={'tel:'+p.value}>{p.label}</a>{process.env.ENABLE_WHATSAPP!=='false'&&<> · <a href={'https://wa.me/'+p.value.slice(1)} rel="noreferrer" aria-label={'Написать в WhatsApp на '+p.label}>WhatsApp</a></>}</p>)}<a className="text-link" href={clinic.map} rel="noreferrer">Открыть в Яндекс Картах <ArrowUpRight size={17}/></a></div>
    <ClinicMap/>
   </div><Callback enabled={process.env.DEMO_CALLBACKS==='true'&&dbEnabled()&&hasSecret()}/></div>;
   case 'doctors':{
