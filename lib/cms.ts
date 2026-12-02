@@ -54,7 +54,7 @@ export function mediaUrl(media:Entry[],id?:string|null,preview=false){
  return item.url&&item.url.startsWith('/visual/')&&localMedia(item.url)?item.url:undefined;
 }
 
-export const clinicPhotoSlugs=['clinic-hero','clinic-ct','clinic-microscope','clinic-scanner'] as const;
+export const clinicPhotoSlugs=['clinic-hero','clinic-team','clinic-ct','clinic-microscope','clinic-scanner'] as const;
 type ClinicPhotoSlug=(typeof clinicPhotoSlugs)[number];
 export type ClinicPhoto={src:string;alt:string};
 

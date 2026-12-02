@@ -8,6 +8,7 @@ import SiteMotion from '@/components/motion';
 import { BrandSchema } from '@/components/brand-schema';
 import { published, publishedClinicPhotos } from '@/lib/cms';
 import { DoctorGallery } from '@/components/doctor-gallery';
+import { ClinicTeamPhoto } from '@/components/clinic-team-photo';
 
 export const metadata={alternates:{canonical:'/'}};
 export const dynamic='force-dynamic';
@@ -23,13 +24,24 @@ export default async function Home() {
  return <>
   <BrandSchema/><SiteMotion/>
   <section className="hero"><div className="wrap hero-grid">
-   <div className="hero-copy">
-    <p className="eyebrow decor">СТОМАТОЛОГИЯ В ДЕРБЕНТЕ</p>
-    <h1>Забота о вашей <em>улыбке</em></h1>
-    <p className="hero-description">На консультации вы сможете спокойно обсудить, что вас беспокоит, узнать о вариантах лечения и выбрать подходящий следующий шаг вместе с врачом.</p>
-    <div className="hero-buttons"><a href={'tel:'+clinic.phones[0].value} className="button light"><Phone size={17}/>Позвонить</a><Link href="/contacts" className="button hero-contact">Связаться с клиникой <ArrowUpRight size={17}/></Link></div>
+   <div className="hero-heading">
+    <h1>{clinic.name}</h1>
+    <p className="eyebrow">Современная стоматология</p>
    </div>
-   <div className={clinicPhoto?'hero-identity hero-photo':'hero-identity'}><Image src={clinicPhoto?.src||'/visual/clinic-emblem.webp'} alt={clinicPhoto?.alt||''} width={720} height={720} unoptimized={Boolean(clinicPhoto)} sizes="(max-width: 760px) 100vw, 420px"/></div>
+   <figure className="hero-portrait">
+    <Image src={clinicPhoto?.src||'/visual/clinic-smile.webp'} alt={clinicPhoto?.alt||''} width={960} height={720} unoptimized={Boolean(clinicPhoto)} loading="eager" fetchPriority="high" sizes="(max-width: 760px) 92vw, (max-width: 1050px) 44vw, 610px"/>
+    {!clinicPhoto&&<figcaption>Иллюстрация</figcaption>}
+   </figure>
+   <div className="hero-copy">
+    <p className="hero-tagline">Эстетика. Имплантация. <em>Забота.</em></p>
+    <p className="hero-description">Современные технологии. Профессиональные врачи. Индивидуальный подход.</p>
+    <dl className="hero-facts">
+     <div><dt>Врачей</dt><dd>8</dd></div>
+     <div><dt>Лечебных кабинетов</dt><dd>6</dd></div>
+     <div><dt>КТ-кабинет</dt><dd>1</dd></div>
+    </dl>
+    <Link href="/contacts" className="button light hero-cta">Связаться с клиникой <ArrowUpRight size={17}/></Link>
+   </div>
   </div></section>
   <section className="advantage-section" aria-labelledby="clinic-advantages"><div className="wrap">
    <h2 id="clinic-advantages">Преимущества клиники</h2>
@@ -50,7 +62,7 @@ export default async function Home() {
    <div><h2>Как устроен имплантат</h2><p>Поверните модель или разберите её, чтобы рассмотреть коронку, абатмент и имплантат по отдельности.</p><Link className="text-link" href="/services/implantation">Подробнее об имплантации <ArrowUpRight size={18}/></Link></div>
    <Implant><Image src="/visual/implant.webp" alt="Керамическая коронка, абатмент и титановый имплантат" fill sizes="(max-width: 760px) 290px, 410px"/></Implant>
   </div></section>
-  <section className="wrap section team-block" data-reveal><div><p className="eyebrow decor">КОМАНДА</p><h2>Врачи клиники</h2></div><div><p>{doctors.length?'В клинике работают восемь врачей. Познакомьтесь со специалистами и направлениями их работы.':'В клинике работают восемь врачей. Подробные профили и фотографии команды готовятся к публикации.'}</p><Link className="text-link" href="/doctors">О команде <ArrowUpRight size={18}/></Link></div>{doctors.length>0&&<DoctorGallery doctors={doctors.slice(0,8)} media={media}/>}</section>
+  <section className="wrap section team-block" data-reveal><div><p className="eyebrow decor">КОМАНДА</p><h2>Врачи клиники</h2></div><div><p>{doctors.length?'В клинике работают восемь врачей. Познакомьтесь со специалистами и направлениями их работы.':'В клинике работают восемь врачей. Подробные профили и фотографии команды готовятся к публикации.'}</p><Link className="text-link" href="/doctors">О команде <ArrowUpRight size={18}/></Link></div>{photos['clinic-team']&&<ClinicTeamPhoto photo={photos['clinic-team']}/>}{doctors.length>0&&<DoctorGallery doctors={doctors.slice(0,8)} media={media}/>}</section>
   <section className="section patient"><div className="wrap"><div data-reveal><p className="eyebrow decor">КАК ПРОХОДИТ ЛЕЧЕНИЕ</p><h2>Путь пациента</h2></div><ol className="journey">{journey.map(([title,copy],i)=><li key={title}><span className="journey-no">{i+1}</span><h3>{title}</h3><p>{copy}</p></li>)}</ol></div></section>
   {(cases.length>0||reviews.length>0)&&<section className="wrap section content-grid" aria-label="Материалы о клинике">
    {cases[0]&&<article className="panel"><h2>Клинические случаи</h2><h3>{cases[0].title}</h3><p>{cases[0].summary}</p><Link className="text-link" href="/cases">Смотреть клинические случаи <ArrowUpRight size={18}/></Link></article>}

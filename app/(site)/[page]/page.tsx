@@ -10,6 +10,7 @@ import { Comparison } from '@/components/comparison';
 import { Callback } from '@/components/callback';
 import { ClinicMap } from '@/components/clinic-map';
 import { DoctorGallery } from '@/components/doctor-gallery';
+import { ClinicTeamPhoto } from '@/components/clinic-team-photo';
 import { dbEnabled } from '@/lib/db';
 import { hasSecret } from '@/lib/security';
 
@@ -48,8 +49,11 @@ async function PageBody({page}:{page:Exclude<Page,'technology'>|Page}){
    <ClinicMap/>
   </div><Callback enabled={process.env.DEMO_CALLBACKS==='true'&&dbEnabled()&&hasSecret()}/></div>;
   case 'doctors':{
-   const rows=await published('doctor');
-   return rows.length?<DoctorGallery doctors={rows} media={await published('media')}/>:<Empty>В клинике работают восемь врачей. Профили с фотографиями и сведениями о квалификации готовятся к публикации.</Empty>;
+   const [rows,photos]=await Promise.all([published('doctor'),publishedClinicPhotos()]);
+   const team=photos['clinic-team'];
+   return <div className="stack">{team&&<ClinicTeamPhoto photo={team}/>}
+    {rows.length?<DoctorGallery doctors={rows} media={await published('media')}/>:<Empty>В клинике работают восемь врачей. Профили с фотографиями и сведениями о квалификации готовятся к публикации.</Empty>}
+   </div>;
   }
   case 'prices':{
    const rows=await published('price');

@@ -9,6 +9,7 @@
 | `public/visual/technology.webp` | Встроенный OpenAI ImageGen, оптическая линза |
 | `public/visual/ct.webp`, `scanner.webp` | Встроенный OpenAI ImageGen, два фрагмента предметной композиции |
 | `public/visual/clinic-emblem.webp`, `public/visual/clinic-mark.webp`, `app/favicon.ico` | Знак, предоставленный клиникой. Из исходного JPEG подготовлены обрезанные версии для сайта и вкладки браузера. |
+| `public/visual/clinic-smile.webp` | Встроенный OpenAI ImageGen, портрет вымышленного человека для первого экрана. |
 | Manrope, PT Serif | SIL Open Font License 1.1, тексты в `licenses` |
 | Значки Lucide | ISC, текст в `licenses` |
 
@@ -31,3 +32,8 @@
 ### КТ и сканер
 
 > A wide horizontal diptych product-mockup of two independent photoreal dark navy dental technology editorial still lifes, 2 equal outer halves separated only by a crop boundary without graphic lines. LEFT: symbolic three-dimensional tomography, layered relief map of a generic ceramic human jaw teaching model viewed at a three-quarter angle, subtle blue light passing through transparent rectangular scan planes, restrained clinical studio style. RIGHT: a generic unbranded slim charcoal-gray intraoral scan wand with a firm rounded rectangular scanner head and a small black optical window resting diagonally against glass on a dark navy worktop, edge lit. Both objects fully confined within their own half, centered, dark studio material and selective silver-blue highlights like precision optical product photography. These are conceptual and do not represent real patients or any named device. No letters, people, logos, bright neon, or drawn labels.
+
+
+### Портрет для первого экрана
+
+> Photorealistic editorial portrait for the hero of a premium dental clinic website. A fictional adult woman with chestnut-brown shoulder-length hair and genuinely warm, natural smile, dark brown eyes, healthy natural teeth and subtle skin texture. Face and shoulder portrait chest-up, leaning slightly toward camera, one hand resting naturally near jaw (not obscuring smile), pale blue smart casual blouse. Dark ink-navy plain studio background with a subtle luminous blue gradient, restrained natural lighting, approachable calm expression. Landscape 4:3 composition with face centered in the middle safe area for responsive crop, no words, no logo, no watermark, no frame. Create an original subject and composition, not a likeness of any existing portrait. No clinical equipment, no exaggerated whiteness, no before/after framing.

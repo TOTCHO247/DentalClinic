@@ -6,7 +6,7 @@ for(const [width,height] of sizes)test('полная страница, услу�
  await page.setViewportSize({width,height});
  await page.emulateMedia({reducedMotion:'reduce'});
  await mkdir('reports/screenshots',{recursive:true});
- for(const [path,name,title] of [['/','home','Забота о вашей улыбке'],['/services/implantation','service','Имплантация'],['/contacts','contacts','Контакты'],['/admin/login','admin-login','Вход в панель']]){
+ for(const [path,name,title] of [['/','home','Три Дантиста Плюс'],['/services/implantation','service','Имплантация'],['/contacts','contacts','Контакты'],['/admin/login','admin-login','Вход в панель']]){
   const response=await page.goto(path);
   expect(response?.status()).toBe(200);
   await expect(page.getByRole('heading',{level:1})).toHaveText(title);
@@ -93,14 +93,16 @@ test('узкие экраны сохраняют заголовок, сетку 
     const text=document.createRange();
     text.selectNodeContents(title);
     const headline=text.getBoundingClientRect();
-    const actions=[...document.querySelectorAll('.hero-buttons a')].map(link=>link.getBoundingClientRect());
+    const heroAction=rect('.hero-cta');
+    const actions=[...document.querySelectorAll('.mobile-contact-bar a')].map(link=>link.getBoundingClientRect());
     return{
      width:document.documentElement.scrollWidth,
      titleRight:headline.right,
      imageHeight:rect('.direction-grid .implantation figure').height,
      posterBottom:rect('.hero-art').bottom,
      captionTop:rect('.hero-caption').top,
-     actionHeight:Math.min(...actions.map(r=>r.height)),
+     actionHeight:Math.min(heroAction.height,...actions.map(r=>r.height)),
+     barBottom:rect('.mobile-contact-bar').bottom,
      actionsAligned:Math.abs(actions[0].top-actions[1].top)<1
     };
    });
@@ -110,9 +112,14 @@ test('узкие экраны сохраняют заголовок, сетку 
    expect(layout.captionTop).toBeGreaterThanOrEqual(layout.posterBottom-1);
    expect(layout.actionHeight).toBeGreaterThanOrEqual(44);
    expect(layout.actionsAligned).toBe(true);
+   expect(Math.abs(layout.barBottom-height)).toBeLessThan(2);
    for(const path of ['/services','/services/implantation','/technology','/contacts']){
     await page.goto(path);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    const bar=page.getByRole('navigation',{name:'Быстрая связь с клиникой'});
+    await expect(bar.getByRole('link',{name:'Позвонить'})).toHaveAttribute('href','tel:+79285531550');
+    await expect(bar.getByRole('link',{name:'Написать'})).toHaveAttribute('href','https://wa.me/79285531550');
+    await expect(bar.getByRole('link',{name:'Маршрут'})).toHaveAttribute('href','https://yandex.ru/maps/?mode=routes&rtext=~42.032808%2C48.294822');
    }
    await page.goto('/');
    if(width===320){

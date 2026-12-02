@@ -3,6 +3,7 @@ export const clinic = {
   address:'Дербент, Шоссейная, 23', hours:'Ежедневно 09:00–18:00',
   phones:[{label:'+7 (928) 553-15-50',value:'+79285531550'},{label:'+7 (963) 417-03-03',value:'+79634170303'}],
   map:'https://yandex.ru/maps/org/tri_dantista_plyus/52212421735/',
+  route:'https://yandex.ru/maps/?mode=routes&rtext=~42.032808%2C48.294822',
   legalAddress:'368750, РД, Докузпаринский район, с. Авадан, ул. Пирогова, 7'
 };
 export const services = [

@@ -33,7 +33,6 @@ export function Header() {
    <Brand/>
    <nav aria-label="Основная навигация">{nav.map(([url,name])=><Link key={url} href={url} aria-current={pathname===url||pathname.startsWith(url+'/')?'page':undefined}>{name}</Link>)}</nav>
    <Link className="button outline header-cta" href="/contacts">Связаться с клиникой <ArrowUpRight size={16}/></Link>
-   <a className="mobile-phone" href={'tel:'+clinic.phones[0].value} aria-label={clinic.phones[0].label}><Phone size={20}/></a>
    <button ref={trigger} type="button" className="menu-button" aria-label="Открыть меню" aria-expanded={open} aria-controls="mobile-menu" onClick={()=>{dialog.current?.showModal();setOpen(true);}}><Menu size={25}/></button>
   </div>
   <dialog id="mobile-menu" ref={dialog} onClose={()=>{setOpen(false);trigger.current?.focus();}} aria-label="Навигация">
