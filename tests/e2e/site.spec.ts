@@ -25,6 +25,10 @@ test('мобильное меню, клавиатура, навигация и �
  const page=await context.newPage();
  await page.goto('/');
  await expect(page.getByRole('button',{name:'Смотреть в 3D'})).toHaveCount(0);
+ const header=page.getByRole('banner');
+ await expect(header.getByRole('link',{name:'Написать в WhatsApp'})).toHaveAttribute('href','https://wa.me/79285531550');
+ await expect(header.getByRole('link',{name:'Позвонить в клинику'})).toHaveAttribute('href','tel:+79285531550');
+ await expect(header.getByRole('link',{name:'Записаться на приём'})).toHaveAttribute('href','/contacts');
  const menu=page.getByRole('button',{name:'Открыть меню'});
  await menu.focus();await page.keyboard.press('Enter');
  await expect(page.getByRole('dialog')).toBeVisible();
@@ -61,6 +65,15 @@ test('SSR, ссылки, noindex и отсутствие вымышленных 
   const href=await link.getAttribute('href');
   expect((await request.get(href!)).ok()).toBeTruthy();
  }
+ await page.setViewportSize({width:1440,height:900});
+ const header=page.getByRole('banner');
+ await expect(header.getByRole('link',{name:'+7 (928) 553-15-50'})).toHaveAttribute('href','tel:+79285531550');
+ await expect(header.getByRole('link',{name:'+7 (963) 417-03-03'})).toHaveAttribute('href','tel:+79634170303');
+ await header.getByRole('button',{name:'Открыть меню'}).click();
+ await expect(page.getByRole('dialog').getByRole('link',{name:'Услуги'})).toHaveAttribute('aria-current','page');
+ await page.getByRole('dialog').getByRole('button',{name:'Закрыть меню'}).click();
+ await header.getByRole('link',{name:'Записаться на приём'}).click();
+ await expect(page).toHaveURL(/\/contacts$/);
 });
 test('3D загружается по запросу и переключает положение деталей',async({page})=>{
  await page.setViewportSize({width:1440,height:900});
