@@ -7,8 +7,8 @@ import { ArrowRight, ArrowUpRight, CalendarDays, Clock3, MapPin, Menu, MessageCi
 import { clinic } from '@/lib/content';
 
 const nav = [['/services','Услуги'],['/doctors','Врачи'],['/technology','Технологии'],['/prices','Цены'],['/contacts','Контакты']];
-export function Brand({onNavigate}:{onNavigate?:()=>void}={}) {
- return <Link href="/" className="brand" onClick={onNavigate} aria-label="Три Дантиста Плюс — главная"><Image className="brand-mark" src="/visual/clinic-mark.webp" width={44} height={44} alt="" unoptimized/><span>{clinic.name}<small>СТОМАТОЛОГИЯ</small></span></Link>;
+export function Brand({onNavigate,subtitle='СТОМАТОЛОГИЯ'}:{onNavigate?:()=>void;subtitle?:string}={}) {
+ return <Link href="/" className="brand" onClick={onNavigate} aria-label="Три Дантиста Плюс — главная"><Image className="brand-mark" src="/visual/clinic-mark.webp" width={44} height={44} alt="" unoptimized/><span>{clinic.name}<small>{subtitle}</small></span></Link>;
 }
 export function Header({showWhatsApp}:{showWhatsApp:boolean}) {
  const dialog = useRef<HTMLDialogElement>(null);
